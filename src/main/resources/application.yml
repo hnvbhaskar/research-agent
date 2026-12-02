@@ -1,0 +1,24 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: research-agent
+  ai:
+    bedrock:
+      aws:
+        region: ${AWS_REGION:us-east-1}
+      converse:
+        chat:
+          model: ${BEDROCK_MODEL_ID:amazon.nova-lite-v1:0}
+          temperature: 0.3
+          max-tokens: 1000
+
+tavily:
+  api-key: ${TAVILY_API_KEY:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
