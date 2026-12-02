@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Research Agent · Spring AI + Amazon Bedrock</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; }
+        #chat { border: 1px solid #ccc; border-radius: 8px; padding: 12px; height: 420px; overflow-y: auto; }
+        .msg { margin: 0 0 12px; white-space: pre-wrap; line-height: 1.45; }
+        .you { font-weight: 600; }
+        .row { display: flex; gap: 8px; margin-top: 10px; }
+        input { flex: 1; padding: 10px; font-size: 15px; }
+        button { padding: 10px 16px; font-size: 15px; }
+    </style>
+</head>
+<body>
+<h2>Research Agent</h2>
+<p>Java 21 · Spring AI · Amazon Bedrock (Nova Lite) · web search tool</p>
+<div id="chat"></div>
+<div class="row">
+    <input id="q" placeholder="e.g. What changed in AWS Bedrock this month? Cite sources."
+           onkeydown="if (event.key === 'Enter') send()" />
+    <button onclick="send()">Ask</button>
+</div>
+<script>
+    const sessionId = 'sess-' + Math.random().toString(36).slice(2);
+    const chat = document.getElementById('chat');
+    function add(text, cls) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + cls;
+        div.textContent = text;              // textContent, not innerHTML: no script injection
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+        return div;
+    }
+    async function send() {
+        const input = document.getElementById('q');
+        const text = input.value.trim();
+        if (!text) return;
+        add('You: ' + text, 'you');
+        input.value = '';
+        const pending = add('Agent: researching…', 'bot');
+        try {
+            const res = await fetch('/api/agent/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId, message: text })
+            });
+            const data = await res.json();
+            pending.textContent = 'Agent: ' + (data.reply ?? 'No reply');
+        } catch (e) {
+            pending.textContent = 'Agent: error – ' + e;
+        }
+    }
+</script>
+</body>
+</html>
