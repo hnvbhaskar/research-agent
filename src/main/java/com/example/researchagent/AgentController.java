@@ -18,7 +18,8 @@ public class AgentController {
             - If sources disagree or nothing is found, say so instead of guessing.
             - Use saveNote / listNotes only when the user asks to save or show notes.
             """;
-
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(AgentController.class);
     private final ChatClient chatClient;
 
     public AgentController(ChatClient.Builder builder, ResearchTools tools) {
@@ -40,12 +41,17 @@ public class AgentController {
         String message = request.message() == null ? "" : request.message().trim();
         if (message.isEmpty()) return new ChatResponse("Please type a question.");
         if (message.length() > 2000) return new ChatResponse("Please keep questions under 2,000 characters.");
+        try{
+            String reply = chatClient.prompt()
+                    .user(message)
+                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, sessionId))
+                    .call()
+                    .content();
+            return new ChatResponse(reply);
+        } catch (Exception e) {
+            log.error("Agent call failed for session {}", sessionId, e);
+            return new ChatResponse("Error: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
 
-        String reply = chatClient.prompt()
-                .user(message)
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, sessionId))
-                .call()
-                .content();
-        return new ChatResponse(reply);
     }
 }
