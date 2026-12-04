@@ -5,6 +5,14 @@ spring:
   application:
     name: research-agent
   ai:
+    model:
+      chat: ${CHAT_PROVIDER:bedrock-converse}   # bedrock-converse or openai
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
     bedrock:
       aws:
         region: ${AWS_REGION:us-east-1}
@@ -13,6 +21,13 @@ spring:
           model: ${BEDROCK_MODEL_ID:amazon.nova-lite-v1:0}
           temperature: 0.3
           max-tokens: 1000
+    openai:
+      base-url: ${LLM_BASE_URL:https://api.groq.com/openai/v1}
+      api-key: ${LLM_API_KEY:not-set}
+      chat:
+        model: ${LLM_MODEL:openai/gpt-oss-120b}
+        temperature: 0.3
+        replay-reasoning-content: false
 
 tavily:
   api-key: ${TAVILY_API_KEY:}
