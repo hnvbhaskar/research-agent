@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Research Agent · Spring AI + Amazon Bedrock</title>
+    <title>Research Agent · Spring AI + RAG + GROQ (Rendor)</title>
     <style>
         body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; }
         #chat { border: 1px solid #ccc; border-radius: 8px; padding: 12px; height: 420px; overflow-y: auto; }
@@ -17,6 +17,12 @@
 <body>
 <h2>Research Agent</h2>
 <p>Java 21 · Spring AI · Groq (gpt-oss-120b) · Bedrock-ready · web search tool</p>
+<div style="margin:8px 0">
+    <input type="file" id="docFile" accept=".pdf,.txt,.md,.csv">
+    <button onclick="uploadDoc()">Upload document</button>
+    <span id="docStatus"></span>
+</div>
+
 <div id="chat"></div>
 <div class="row">
     <input id="q" placeholder="e.g. What changed in AWS Bedrock this month? Cite sources."
@@ -34,7 +40,19 @@
         chat.scrollTop = chat.scrollHeight;
         return div;
     }
-    async function send() {
+    async function uploadDoc() {
+        const f = document.getElementById('docFile').files[0];
+        const s = document.getElementById('docStatus');
+        if (!f) { s.textContent = 'Pick a file first'; return;}
+        const fd = new FormData();
+        fd.append('file', f);
+        s.textContent = 'Uploading…';
+        const r = await fetch('/api/docs/upload', { method: 'POST', body: fd });
+        const d = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+        s.textContent = d.error ? d.error : ('Indexed ' + d.file + ' (' + d.chunks + ' chunks)');
+    }
+
+        async function send() {
         const input = document.getElementById('q');
         const text = input.value.trim();
         if (!text) return;

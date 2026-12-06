@@ -17,16 +17,17 @@ public class AgentController {
             - Answer concisely, then list the source URLs you used.
             - If sources disagree or nothing is found, say so instead of guessing.
             - Use saveNote / listNotes only when the user asks to save or show notes.
+            - If the user asks about an uploaded document, call searchDocuments first, answer only from the returned passages, and cite them like [file p.N]. If nothing relevant is found, say so instead of guessing.
             """;
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(AgentController.class);
     private final ChatClient chatClient;
 
-    public AgentController(ChatClient.Builder builder, ResearchTools tools) {
+    public AgentController(ChatClient.Builder builder, ResearchTools tools, DocumentTools docTools) {
         ChatMemory memory = MessageWindowChatMemory.builder().maxMessages(20).build();
         this.chatClient = builder
                 .defaultSystem(SYSTEM_PROMPT)
-                .defaultTools(tools)
+                .defaultTools(tools, docTools)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
                 .build();
     }
